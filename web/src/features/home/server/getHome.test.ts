@@ -19,13 +19,13 @@ const moods = vi.fn(async () => ({
   ],
   error: null,
 }));
-const upsert = vi.fn(async () => ({ error: null }));
+const rpc = vi.fn(async () => ({ error: null }));
 const from = vi.fn((table: string) => {
   if (table === "couples") return { select: () => ({ eq: () => ({ single: couple }) }) };
-  if (table === "moods") return { select: () => ({ eq: () => ({ gte: moods }) }), upsert };
+  if (table === "moods") return { select: () => ({ eq: () => ({ gte: moods }) }) };
   return { select: () => ({ eq: dates }) };
 });
-const sb = { from } as unknown as SupabaseClient;
+const sb = { from, rpc } as unknown as SupabaseClient;
 
 test("reads Couple, special dates and today's moods, counts in the Couple time zone", async () => {
   const home = await getHome(sb, "c1", "u1", new Date("2026-10-18T22:30:00Z"));
@@ -49,12 +49,10 @@ test("special_dates error -> rejects", async () => {
   await expect(getHome(sb, "c1", "u1")).rejects.toThrow("db down");
 });
 
-test("setMood upserts today's row, keyed on (partner, day) so a second set replaces the first", async () => {
+test("setMood calls set_mood RPC (day computed in DB), then reads Home", async () => {
   await setMood(sb, { userId: "u1", coupleId: "c1" }, "sad", new Date("2026-10-18T22:30:00Z"));
-  expect(upsert).toHaveBeenCalledWith(
-    { couple_id: "c1", partner_id: "u1", day: "2026-10-19", mood: "sad" },
-    { onConflict: "partner_id,day" },
-  );
+  expect(rpc).toHaveBeenCalledWith("set_mood", { p_mood: "sad" });
+  expect(rpc).toHaveBeenCalledTimes(1);
 });
 
 test("getPartnerNames reads names from the Couple", async () => {

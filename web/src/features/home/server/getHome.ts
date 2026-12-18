@@ -42,24 +42,14 @@ export async function getHome(
   };
 }
 
-// Writes the Humeur of today; upsert on (partner_id, day) replaces the earlier one.
+// Writes the Humeur of today via set_mood RPC: the day is computed in DB (Couple time zone).
 export async function setMood(
   sb: SupabaseClient,
   partner: { userId: string; coupleId: string },
   mood: MoodValue,
   now = new Date(),
 ): Promise<Home> {
-  const couple = await sb.from("couples").select("time_zone").eq("id", partner.coupleId).single();
-  if (couple.error) throw couple.error;
-  const { error } = await sb.from("moods").upsert(
-    {
-      couple_id: partner.coupleId,
-      partner_id: partner.userId,
-      day: todayIn(couple.data.time_zone, now),
-      mood,
-    },
-    { onConflict: "partner_id,day" },
-  );
+  const { error } = await sb.rpc("set_mood", { p_mood: mood });
   if (error) throw error;
   return getHome(sb, partner.coupleId, partner.userId, now);
 }
