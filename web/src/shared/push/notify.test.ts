@@ -40,7 +40,7 @@ const payload = { title: "T", body: "B", url: "/messages", tag: "chat" };
 const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const account = {
   project_id: "proj",
-  client_email: "sa@proj.iam",
+  client_email: "sa@example.com",
   private_key: privateKey.export({ type: "pkcs8", format: "pem" }).toString(),
 };
 

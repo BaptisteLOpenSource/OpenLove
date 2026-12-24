@@ -61,7 +61,7 @@ private data class MoodBody(
 @Serializable
 private data class PushTokenBody(
     val token: String,
-    val platform: String = "android",
+    val platform: String,
 )
 
 @Serializable
@@ -113,7 +113,7 @@ class OpenLoveClient(
     suspend fun pushConfig(): PushConfig = authed("/api/push-config")
 
     suspend fun registerPushToken(token: String) {
-        authed<RegisterPushTokenResponse>("/api/push-tokens", ApiJson.encodeToString(PushTokenBody(token)))
+        authed<RegisterPushTokenResponse>("/api/push-tokens", ApiJson.encodeToString(PushTokenBody(token, "android")))
     }
 
     suspend fun theme(): ThemeResponse = send(current().instanceUrl, "/api/theme")

@@ -87,12 +87,14 @@ private fun RevealCard(
     val date = whenText(r.revealAt)
     Card {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (r.title == null || r.body == null) {
+            val title = r.title
+            val body = r.body
+            if (title == null || body == null) {
                 Text(stringResource(R.string.reveals_locked, kind), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.reveals_opens_on, date))
             } else {
-                Text(r.title, style = MaterialTheme.typography.titleMedium)
-                Text(r.body)
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(body)
                 Text(
                     stringResource(if (r.locked && mine) R.string.reveals_scheduled else R.string.reveals_revealed_on, date),
                     style = MaterialTheme.typography.bodySmall,
@@ -130,7 +132,11 @@ private fun RevealForm(
     Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(kind == RevealKind.Letter, { kind = RevealKind.Letter }, { Text(stringResource(R.string.reveals_kind_letter)) })
-            FilterChip(kind == RevealKind.Surprise, { kind = RevealKind.Surprise }, { Text(stringResource(R.string.reveals_kind_surprise)) })
+            FilterChip(
+                kind == RevealKind.Surprise,
+                { kind = RevealKind.Surprise },
+                { Text(stringResource(R.string.reveals_kind_surprise)) },
+            )
         }
         OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.reveals_field_title)) })
         OutlinedTextField(body, { body = it }, label = { Text(stringResource(R.string.reveals_field_body)) }, minLines = 3)

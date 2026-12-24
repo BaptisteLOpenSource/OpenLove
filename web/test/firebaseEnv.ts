@@ -1,4 +1,4 @@
-const account = { project_id: "openlove-demo", client_email: "sa@x.test", private_key: "k" };
+const account = { project_id: "openlove-demo", client_email: "sa@example.com", private_key: "k" };
 
 export const FIREBASE_ENV: Record<string, string> = {
   FIREBASE_SERVICE_ACCOUNT: Buffer.from(JSON.stringify(account)).toString("base64"),

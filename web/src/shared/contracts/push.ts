@@ -18,7 +18,7 @@ const sample = {
   projectId: "openlove-demo",
   apiKey: "demo-api-key",
   messagingSenderId: "123456789012",
-  androidAppId: "1:123456789012:android:0123456789abcdef",
+  androidAppId: "1:123456789012:android:a1b2c3d4e5f6a7b8",
 };
 
 export const examples = {

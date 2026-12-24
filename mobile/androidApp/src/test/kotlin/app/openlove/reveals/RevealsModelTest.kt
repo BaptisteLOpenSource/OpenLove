@@ -58,7 +58,12 @@ class RevealsModelTest {
         runTest {
             val m = model()
             m.refresh()
-            assertEquals("7", m.state.value.items.single().id)
+            assertEquals(
+                "7",
+                m.state.value.items
+                    .single()
+                    .id,
+            )
             assertEquals("u", m.state.value.me)
         }
 
@@ -76,6 +81,9 @@ class RevealsModelTest {
             postStatus = HttpStatusCode.BadRequest
             val m = model()
             assertEquals(CreateResult.Invalid, m.create(RevealKind.Letter, "t", "b", "2020-01-01T00:00:00.000Z"))
-            assertTrue(m.state.value.items.isEmpty())
+            assertTrue(
+                m.state.value.items
+                    .isEmpty(),
+            )
         }
 }

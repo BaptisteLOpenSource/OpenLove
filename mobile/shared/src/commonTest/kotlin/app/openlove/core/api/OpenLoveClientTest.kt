@@ -230,15 +230,17 @@ class OpenLoveClientTest {
     fun createRevealPostsBodyAndSurfacesValidationError() =
         runTest {
             var body = ""
-            val ok = client(paired) {
-                body = it.body.toByteArray().decodeToString()
-                reply(HttpStatusCode.OK, """{"data":$REVEAL}""")
-            }
+            val ok =
+                client(paired) {
+                    body = it.body.toByteArray().decodeToString()
+                    reply(HttpStatusCode.OK, """{"data":$REVEAL}""")
+                }
             ok.createReveal(RevealKind.Surprise, "T", "B", "2026-12-24T08:00:00.000Z")
             assertEquals("""{"kind":"surprise","title":"T","body":"B","revealAt":"2026-12-24T08:00:00.000Z"}""", body)
-            val bad = client(paired) {
-                reply(HttpStatusCode.BadRequest, """{"error":{"code":"validation_failed","message":"past"}}""")
-            }
+            val bad =
+                client(paired) {
+                    reply(HttpStatusCode.BadRequest, """{"error":{"code":"validation_failed","message":"past"}}""")
+                }
             val e = assertFailsWith<ApiException> { bad.createReveal(RevealKind.Letter, "T", "B", "2020-01-01T00:00:00.000Z") }
             assertEquals(400, e.status)
         }
